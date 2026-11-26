@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SupplyHub.Api/SupplyHub.Api.csproj" />
+    <Project Path="src/SupplyHub.Application/SupplyHub.Application.csproj" />
+    <Project Path="src/SupplyHub.Domain/SupplyHub.Domain.csproj" />
+    <Project Path="src/SupplyHub.Infrastructure/SupplyHub.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SupplyHub.IntegrationTests/SupplyHub.IntegrationTests.csproj" />
+    <Project Path="tests/SupplyHub.UnitTests/SupplyHub.UnitTests.csproj" />
+  </Folder>
+</Solution>
