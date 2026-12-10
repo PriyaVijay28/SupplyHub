@@ -1,11 +1,12 @@
 using System;
+using SupplyHub.Application.Common.Interfaces;  
 using Microsoft.EntityFrameworkCore;
 using SupplyHub.Domain.Products;
 using SupplyHub.Domain.Suppliers;
 
 namespace SupplyHub.Infrastructure.Persistence;
 
-public class SupplyHubDbContext(DbContextOptions<SupplyHubDbContext> options) : DbContext(options)
+public class SupplyHubDbContext(DbContextOptions<SupplyHubDbContext> options) : DbContext(options),IApplicationDbContext
 {
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Product> Products => Set<Product>();

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SupplyHub.Infrastructure.Persistence;
+using SupplyHub.Application.Common.Interfaces;
 
 namespace SupplyHub.Infrastructure;
 
@@ -13,6 +14,10 @@ public static class DependencyInjection
         services.AddDbContext<SupplyHubDbContext>(options =>
             options.UseSqlServer(config.GetConnectionString("Default")));
 
+            services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<SupplyHubDbContext>());
+
         return services;
     }
+
+    
 }
