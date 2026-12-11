@@ -1,3 +1,4 @@
+using SupplyHub.Domain.Common;
 using SupplyHub.Domain.Suppliers;
 
 namespace SupplyHub.Domain.Products;
@@ -18,7 +19,7 @@ public class Product
     public Product(Guid supplierId, string sku, string name, string? description, decimal price)
     {
         if (price <= 0)
-            throw new ArgumentException("Price must be greater than zero.", nameof(price));
+            throw new DomainException("Price must be greater than zero.");
 
         SupplierId = supplierId;
         Sku = sku.Trim().ToUpperInvariant();

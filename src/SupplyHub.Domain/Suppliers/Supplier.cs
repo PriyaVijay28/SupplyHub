@@ -1,3 +1,5 @@
+using SupplyHub.Domain.Common; 
+
 namespace SupplyHub.Domain.Suppliers;
 
 public class Supplier
@@ -13,7 +15,7 @@ public class Supplier
     public Supplier(string supplierCode, string name, string contactEmail)
     {
         if (string.IsNullOrWhiteSpace(supplierCode))
-            throw new ArgumentException("Supplier code is required.", nameof(supplierCode));
+            throw new DomainException("Supplier code is required.");
 
         SupplierCode = supplierCode.Trim().ToUpperInvariant();   // "sup-001 " → "SUP-001"
         Name = name.Trim();

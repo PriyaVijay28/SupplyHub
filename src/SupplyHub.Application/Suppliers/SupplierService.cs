@@ -3,10 +3,11 @@ using SupplyHub.Application.Common.Interfaces;
 using SupplyHub.Application.Common.Models;
 using SupplyHub.Application.Common.Results;
 using SupplyHub.Domain.Suppliers;
+using Microsoft.Extensions.Logging; 
 
 namespace SupplyHub.Application.Suppliers;
 
-public sealed class SupplierService(IApplicationDbContext db) : ISupplierService
+public sealed class SupplierService(IApplicationDbContext db,ILogger<SupplierService> logger) : ISupplierService
 {
     public async Task<PagedResult<SupplierDto>> GetPagedAsync(int page, int pageSize, string? search, CancellationToken ct)
     {
@@ -51,13 +52,29 @@ public sealed class SupplierService(IApplicationDbContext db) : ISupplierService
     {
         var code = request.SupplierCode.Trim().ToUpperInvariant();
 
-        if (await db.Suppliers.AnyAsync(s => s.SupplierCode == code, ct))
+         if (await db.Suppliers.AnyAsync(s => s.SupplierCode == code, ct))
+        {
+            logger.LogWarning("Supplier creation rejected: code {SupplierCode} already exists", code);
             return Error.Conflict($"Supplier code '{code}' is already in use.");
-
+        }
         var supplier = new Supplier(request.SupplierCode, request.Name, request.ContactEmail);
         db.Suppliers.Add(supplier);
-        await db.SaveChangesAsync(ct);
+         try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Race condition: another request created the same code between our check and our save
+            if (await db.Suppliers.AnyAsync(s => s.SupplierCode == code, ct))
+            {
+                logger.LogWarning("Supplier creation lost a race for code {SupplierCode}", code);
+                return Error.Conflict($"Supplier code '{code}' is already in use.");
+            }
+            throw;   // something else went wrong → the global handler logs it and returns 500
+        }
 
+        logger.LogInformation("Supplier {SupplierCode} created with id {SupplierId}", supplier.SupplierCode, supplier.Id);
         return SupplierDto.FromEntity(supplier);
     }
 
@@ -81,6 +98,7 @@ public sealed class SupplierService(IApplicationDbContext db) : ISupplierService
 
         supplier.Deactivate();                           // soft delete: history and orders stay intact
         await db.SaveChangesAsync(ct);
+         logger.LogInformation("Supplier {SupplierCode} deactivated", supplier.SupplierCode);
         return null;
     }
 }
